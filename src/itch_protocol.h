@@ -67,20 +67,20 @@ enum class MessageType : uint8_t {
   DirectListingCapitalRaise = 'O'
 };
 
-typedef struct __attribute__((packed)) {
+struct __attribute__((packed)) SystemEventMessage {
   MessageType type;
   uint16_t stock_locate;
   uint16_t tracking_number;
   Timestamp timestamp;
   uint8_t event_code;
-} SystemEventMessage;
+};
 
-typedef struct __attribute__((packed)) {
+struct __attribute__((packed)) StockDirectoryMessage {
   MessageType type;
   uint16_t stock_locate;
   uint16_t tracking_number;
   Timestamp timestamp;
-  uint64_t stock;
+  std::array<char, 8> stock;
   uint8_t market_category;
   uint8_t financial_status;
   uint32_t round_lot_size;
@@ -94,7 +94,7 @@ typedef struct __attribute__((packed)) {
   uint8_t etp_flag;    // Exchanged Traded Product
   uint32_t etp_leverage;
   uint8_t inverse_indicator;
-} StockDirectoryMessage;
+};
 
 enum class MessageSize : std::size_t {
   SystemEvent = 12,

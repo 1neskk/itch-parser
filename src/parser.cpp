@@ -12,8 +12,9 @@ Status Parser::Parse(const std::string& filename) {
     std::cerr << "Error: Could not open file!\n";
     return Status::FileOpenFailed;
   }
-
+#ifndef NDEBUG
   std::cout << "File with filename " << filename << " found!\n";
+#endif
 
   // std::error_code does not throw exception
   std::error_code ec;
@@ -72,10 +73,12 @@ Status Parser::Parse(const std::string& filename) {
 
     switch (type) {
       case MessageType::SystemEvent: {
+#ifndef NDEBUG
         std::cout << "Found System Event Message at position " << start
                   << " with size " << length << "\n";
 
         puts_message(message_buffer);
+#endif
         const Status status = ParseSystemEvent(message_buffer);
         if (is_error(status)) {
           return status;
@@ -86,9 +89,11 @@ Status Parser::Parse(const std::string& filename) {
         break;
       }
       case MessageType::StockDirectory: {
+#ifndef NDEBUG
         std::cout << "Found Stock Directory Message at position " << start
                   << " with size " << length << "\n";
         puts_message(message_buffer);
+#endif
         const Status status = ParseStockDirectory(message_buffer);
         if (is_error(status)) {
           return status;
@@ -137,6 +142,7 @@ Status Parser::ParseSystemEvent(const std::vector<uint8_t>& kMessage) {
 
   uint8_t event_code = kMessage[11];
 
+#ifndef NDEBUG
   std::cout << "System Event Message:\n";
   std::cout << "Timestamp: " << timestamp.to_ns() << " ns\n";
   std::cout << std::format("Timestamp Duration: {:%T}\n", timestamp.duration());
@@ -165,8 +171,8 @@ Status Parser::ParseSystemEvent(const std::vector<uint8_t>& kMessage) {
       std::cout << "Unknown Event Code\n";
       return Status::UnknownEventCode;
   }
-
-  system_event_messages_.emplace_back(static_cast<MessageType>(kMessage[0]), 0,
+#endif
+  messages_.get<itch_protocol::SystemEventMessage>().emplace_back(static_cast<MessageType>(kMessage[0]), 0,
                                       0, timestamp, event_code);
 
   return Status::Success;
@@ -198,8 +204,19 @@ Status Parser::ParseStockDirectory(const std::vector<uint8_t>& kMessage) {
             timestamp.bytes.begin());
 
   // Nasdaq symbol
-  [[maybe_unused]] uint64_t stock = kMessage[11];
+  std::array<char, 8> stock;
+  std::copy(kMessage.begin() + 11, kMessage.begin() + (11 + sizeof(stock)),
+            stock.begin());
+
   [[maybe_unused]] uint8_t market_category = kMessage[19];
+
+#ifndef NDEBUG
+  switch (market_category) {
+    default:
+      std::cout << "Unknown Market Category\n";
+      break;
+  }
+#endif
 
   // TODO: Continue parsing Stock Directory and remove [[maybe_unused]]
   // attributes

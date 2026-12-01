@@ -9,7 +9,11 @@
 #include <vector>
 
 #include "itch_protocol.h"
+#include "message_store.h"
 #include "status.h"
+
+using ParsedMessages = MessageStore<itch_protocol::SystemEventMessage,
+                                    itch_protocol::StockDirectoryMessage>;
 
 class Parser {
  public:
@@ -28,7 +32,7 @@ class Parser {
   }
 
  private:
-  std::vector<itch_protocol::SystemEventMessage> system_event_messages_;
+  ParsedMessages messages_;
 };
 
 #endif  // PARSER_H
