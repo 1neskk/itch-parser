@@ -41,7 +41,7 @@ static_assert(alignof(Timestamp) == 1);
 
 namespace itch_protocol {
 
-enum class MessageType : uint8_t{
+enum class MessageType : uint8_t {
   SystemEvent = 'S',
   StockDirectory = 'R',
   StockTradingAction = 'H',

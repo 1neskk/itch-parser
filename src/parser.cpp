@@ -125,7 +125,8 @@ Status Parser::ParseSystemEvent(const std::vector<uint8_t>& kMessage) {
 
   uint8_t event_code = kMessage[11];
   Timestamp timestamp{};
-  std::copy(kMessage.begin() + 5, kMessage.begin() + 11, timestamp.bytes.begin());
+  std::copy(kMessage.begin() + 5, kMessage.begin() + 11,
+            timestamp.bytes.begin());
 
   std::cout << "System Event Message:\n";
   std::cout << "Timestamp: " << timestamp.to_ns() << " ns\n";
@@ -155,8 +156,9 @@ Status Parser::ParseSystemEvent(const std::vector<uint8_t>& kMessage) {
       std::cout << "Unknown Event Code\n";
       return Status::UnknownEventCode;
   }
-  
-  system_event_messages_.emplace_back(static_cast<MessageType>(kMessage[0]), 0, 0, timestamp, event_code);
+
+  system_event_messages_.emplace_back(static_cast<MessageType>(kMessage[0]), 0,
+                                      0, timestamp, event_code);
 
   return Status::Success;
 }

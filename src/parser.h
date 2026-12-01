@@ -17,8 +17,7 @@ class Parser {
   itch_status::Status Parse(const std::string& filename);
 
   itch_status::Status ParseSystemEvent(const std::vector<uint8_t>& kMessage);
-  itch_status::Status ParseStockDirectory(
-      const std::vector<uint8_t>& kMessage);
+  itch_status::Status ParseStockDirectory(const std::vector<uint8_t>& kMessage);
 
  private:
   inline void puts_message(const std::vector<uint8_t>& kMessage) {
