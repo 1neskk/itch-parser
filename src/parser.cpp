@@ -109,24 +109,33 @@ Status Parser::Parse(const std::string& filename) {
 }
 
 Status Parser::ParseSystemEvent(const std::vector<uint8_t>& kMessage) {
+  if (kMessage.empty() ||
+      static_cast<MessageType>(kMessage[0]) != MessageType::SystemEvent) {
+    std::cerr << "Invalid Message!\n";
+    return Status::MessageInvalid;
+  }
+
   if (kMessage.size() <
       static_cast<std::size_t>(itch_protocol::MessageSize::SystemEvent)) {
-    std::cerr << "Message is too small to parse System Event message\n";
+    std::cerr << "Message is too small to parse System Event!\n";
     return Status::MessageTooShort;
   }
 
   if (kMessage.size() >
       static_cast<std::size_t>(itch_protocol::MessageSize::SystemEvent)) {
-    std::cerr << "Message is too large to parse System Event message\n";
+    std::cerr << "Message is too large to parse System Event!\n";
     return Status::MessageTooLong;
   }
 
   // TODO: Stock locate and tracking number (maybe).
 
-  uint8_t event_code = kMessage[11];
+  [[maybe_unused]] uint16_t stock_locate, tracking_number;
+
   Timestamp timestamp{};
   std::copy(kMessage.begin() + 5, kMessage.begin() + 11,
             timestamp.bytes.begin());
+
+  uint8_t event_code = kMessage[11];
 
   std::cout << "System Event Message:\n";
   std::cout << "Timestamp: " << timestamp.to_ns() << " ns\n";
@@ -163,8 +172,37 @@ Status Parser::ParseSystemEvent(const std::vector<uint8_t>& kMessage) {
   return Status::Success;
 }
 
-// TODO: Stub, `message` is unused until the body is implemented.
-Status Parser::ParseStockDirectory(
-    [[maybe_unused]] const std::vector<uint8_t>& kMessage) {
+Status Parser::ParseStockDirectory(const std::vector<uint8_t>& kMessage) {
+  if (kMessage.empty() ||
+      static_cast<MessageType>(kMessage[0]) != MessageType::StockDirectory) {
+    std::cerr << "Invalid message!\n";
+    return Status::MessageInvalid;
+  }
+
+  if (kMessage.size() <
+      static_cast<size_t>(itch_protocol::MessageSize::StockDirectory)) {
+    std::cerr << "Message is too small to parse Stock Directory!\n";
+    return Status::MessageTooShort;
+  }
+
+  if (kMessage.size() >
+      static_cast<size_t>(itch_protocol::MessageSize::StockDirectory)) {
+    std::cerr << "Message is too long to parse Stock Directory!\n";
+    return Status::MessageTooLong;
+  }
+
+  [[maybe_unused]] uint16_t stock_locate, tracking_number;
+  Timestamp timestamp{};
+
+  std::copy(kMessage.begin() + 5, kMessage.begin() + (5 + sizeof(Timestamp)),
+            timestamp.bytes.begin());
+
+  // Nasdaq symbol
+  [[maybe_unused]] uint64_t stock = kMessage[11];
+  [[maybe_unused]] uint8_t market_category = kMessage[19];
+
+  // TODO: Continue parsing Stock Directory and remove [[maybe_unused]]
+  // attributes
+
   return Status::Success;
 }

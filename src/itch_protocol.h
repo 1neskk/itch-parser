@@ -75,6 +75,27 @@ typedef struct __attribute__((packed)) {
   uint8_t event_code;
 } SystemEventMessage;
 
+typedef struct __attribute__((packed)) {
+  MessageType type;
+  uint16_t stock_locate;
+  uint16_t tracking_number;
+  Timestamp timestamp;
+  uint64_t stock;
+  uint8_t market_category;
+  uint8_t financial_status;
+  uint32_t round_lot_size;
+  uint8_t round_lots_only;
+  uint8_t issue_class;
+  uint16_t issue_subtype;
+  uint8_t authenticity;
+  uint8_t short_threshold;
+  uint8_t ipo_flag;
+  uint8_t luld_price;  // Limit Up / Limit Down price tier
+  uint8_t etp_flag;    // Exchanged Traded Product
+  uint32_t etp_leverage;
+  uint8_t inverse_indicator;
+} StockDirectoryMessage;
+
 enum class MessageSize : std::size_t {
   SystemEvent = 12,
   StockDirectory = 39,
@@ -157,5 +178,6 @@ constexpr std::size_t message_size(MessageType type) noexcept {
 }  // namespace itch_protocol
 
 static_assert(sizeof(itch_protocol::SystemEventMessage) == 12);
+static_assert(sizeof(itch_protocol::StockDirectoryMessage) == 39);
 
 #endif  // ITCH_PROTOCOL_H

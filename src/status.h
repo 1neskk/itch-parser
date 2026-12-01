@@ -56,6 +56,7 @@ enum class [[nodiscard]] Status : std::uint32_t {
 
   MessageTooShort = make_status(Severity::Error, Facility::Message, 0x0002),
   MessageTooLong = make_status(Severity::Error, Facility::Message, 0x0003),
+  MessageInvalid = make_status(Severity::Error, Facility::Message, 0x0004),
 };
 
 constexpr std::uint32_t to_raw(Status status) noexcept {
@@ -112,6 +113,8 @@ constexpr std::string_view to_string(Status status) noexcept {
       return "MessageTooShort";
     case Status::MessageTooLong:
       return "MessageTooLong";
+    case Status::MessageInvalid:
+      return "MessageInvalid";
   }
   return "UnknownStatus";
 }
