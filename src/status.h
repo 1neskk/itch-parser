@@ -6,7 +6,7 @@
 
 namespace itch_status {
 
-// Status codes are 32-bit values laid out like NTSTATUS:
+// Status codes are 32-bit values:
 //
 //    31 30 | 29 28 | 27 ......... 16 | 15 ......... 0
 //   Severity| zero  |    Facility     |     Code
@@ -75,23 +75,19 @@ constexpr std::uint16_t code(Status status) noexcept {
   return static_cast<std::uint16_t>(to_raw(status) & 0xFFFFu);
 }
 
-// NT_SUCCESS: success or informational.
 constexpr bool succeeded(Status status) noexcept {
   return severity(status) <= Severity::Informational;
 }
 
-// NT_WARNING: the operation completed, but something deserves attention.
 constexpr bool is_warning(Status status) noexcept {
   return severity(status) == Severity::Warning;
 }
 
-// NT_ERROR / EFI_ERROR: the operation failed.
 constexpr bool is_error(Status status) noexcept {
   return severity(status) == Severity::Error;
 }
 
 constexpr std::string_view to_string(Status status) noexcept {
-  // No default: -Wswitch flags any new code that is missing a name here.
   switch (status) {
     case Status::Success:
       return "Success";

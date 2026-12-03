@@ -1,6 +1,10 @@
 #include <cstdlib>
+#include <format>
+#include <iostream>
+#include <string>
 
 #include "parser.h"
+#include "print_handler.h"
 
 int main(int argc, char** argv) {
   if (argc < 2) {
@@ -10,8 +14,9 @@ int main(int argc, char** argv) {
 
   auto filename = static_cast<std::string>(argv[1]);
 
+  PrintHandler print_handler;
   Parser parser;
-  const auto status = parser.Parse(filename);
+  const auto status = parser.ParseFile(filename, print_handler);
 
   if (!itch_status::succeeded(status)) {
     std::cerr << std::format(

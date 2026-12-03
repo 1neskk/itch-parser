@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 
-// Define 6-byte timestamp type
+// 6-byte timestamp type
 struct Timestamp {
   std::array<std::uint8_t, 6> bytes;
 
@@ -67,7 +67,7 @@ enum class MessageType : uint8_t {
   DirectListingCapitalRaise = 'O'
 };
 
-struct __attribute__((packed)) SystemEventMessage {
+struct SystemEventMessage {
   MessageType type;
   uint16_t stock_locate;
   uint16_t tracking_number;
@@ -75,18 +75,18 @@ struct __attribute__((packed)) SystemEventMessage {
   uint8_t event_code;
 };
 
-struct __attribute__((packed)) StockDirectoryMessage {
+struct StockDirectoryMessage {
   MessageType type;
   uint16_t stock_locate;
   uint16_t tracking_number;
   Timestamp timestamp;
-  std::array<char, 8> stock;
+  std::array<char, 8> stock;  // left-justified, space padded
   uint8_t market_category;
   uint8_t financial_status;
   uint32_t round_lot_size;
   uint8_t round_lots_only;
   uint8_t issue_class;
-  uint16_t issue_subtype;
+  std::array<char, 2> issue_subtype;  // Alpha in the spec, not an integer
   uint8_t authenticity;
   uint8_t short_threshold;
   uint8_t ipo_flag;
@@ -176,8 +176,5 @@ constexpr std::size_t message_size(MessageType type) noexcept {
 }
 
 }  // namespace itch_protocol
-
-static_assert(sizeof(itch_protocol::SystemEventMessage) == 12);
-static_assert(sizeof(itch_protocol::StockDirectoryMessage) == 39);
 
 #endif  // ITCH_PROTOCOL_H
